@@ -1,5 +1,43 @@
 # PlayForge autorunner (Months 1–2)
 
+## Development
+
+Requirements: Node 22+, pnpm 10 (`corepack enable`), Docker.
+
+```bash
+cp .env.example .env              # local-only values; never commit .env
+docker compose up -d              # Postgres, MinIO, ClamAV, Mailpit
+pnpm i
+pnpm db:migrate && pnpm db:seed
+pnpm dev                          # http://localhost:3000
+```
+
+Local services (from `docker-compose.yml`):
+
+| Service  | Purpose                         | Address                                  |
+| -------- | ------------------------------- | ---------------------------------------- |
+| Postgres | app database                    | `localhost:5432` (playforge / playforge) |
+| MinIO    | S3-compatible storage (R2 stand-in) | API `localhost:9000`, console `localhost:9001` |
+| ClamAV   | malware scanning (clamd)        | `localhost:3310` (first start downloads signatures, takes minutes) |
+| Mailpit  | catches all outgoing email      | SMTP `localhost:1025`, UI `localhost:8025` |
+
+Checks (the same ones CI runs as the required `ci` status check):
+
+```bash
+pnpm typecheck    # next typegen + tsc
+pnpm lint         # eslint (next core-web-vitals + typescript), zero warnings
+pnpm test         # vitest unit tests (*.test.ts next to the code)
+pnpm e2e          # playwright (builds + starts the app on :3000); needs `pnpm exec playwright install chromium` once
+```
+
+Database: schema lives in `lib/db/schema.ts`; `pnpm db:generate` writes a new migration to `drizzle/`, `pnpm db:migrate` applies it. Never edit an existing migration.
+
+Layout: routes, server actions and route handlers in `app/`; domain logic in `lib/<domain>/`; shadcn/ui components in `components/ui/` (add more with `pnpm dlx shadcn@latest add <name>`); e2e specs in `e2e/`.
+
+If Playwright can't download browsers (offline sandbox), point it at an installed Chromium with `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chrome pnpm e2e`.
+
+## Autorunner
+
 Claude Code builds the platform task by task from `backlog/tasks.yaml` (25 tasks: T01–T14 = Month 1, T15–T25 = Month 2). Each run of `/build-next`:
 
 1. **Gate:** stops if `ops/PAUSE` exists or too many bot PRs are open.
