@@ -22,6 +22,13 @@ Merging happens only through the `auto-merge` GitHub Action, gated by `ops/auton
    Set notifications on so you get a push when a run reports something blocked.
 7. Optional cloud environment setup script: install pnpm and Playwright browsers. If the cloud environment has no Docker, agents rely on CI for e2e; that's fine because CI is the merge gate.
 
+## Continuous mode (on/off)
+An hourly scheduled task keeps the runner going:
+- Each firing runs `/build-next` in rounds, back to back, until nothing is left to fix or build, the backlog is done, or the usage limit is hit.
+- **Hitting the usage limit just ends that run.** The next hourly firing picks up where it left off, because all progress lives in PRs, labels and `backlog/done/`.
+- **OFF:** create `ops/PAUSE` on main (any content). Every run exits immediately and auto-merge stops. **ON:** delete `ops/PAUSE`.
+- **Hard stop:** disable the "PlayForge autorunner" scheduled task in claude.ai.
+
 ## First week: stay at level 0
 Run `/build-next` once by hand in Claude Code and watch `/workflows`. If the script needs fixing, use `/workflow-authoring`. Review and merge T01–T05 yourself. These set the patterns everything else copies.
 Then set `level: 1` in `ops/autonomy.yaml`. Security-sensitive PRs (auth, uploads, player sandbox, payments, admin) still wait for you; everything else merges itself once reviews pass and CI is green.
