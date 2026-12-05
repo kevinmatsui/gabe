@@ -1,0 +1,12 @@
+# Owner-only. Agents read this; they can't edit it.
+
+# 0 = you merge every PR (recommended for the first ~5 tasks)
+# 1 = auto-merge PRs with review-passed + green CI, EXCEPT ones labeled security-sensitive
+# 2 = auto-merge every review-passed + green CI PR (still never `blocked`)
+level: 0
+
+max_open_bot_prs: 4
+max_budget_usd_per_run: 40
+
+# Before going live with real money, set level back to 0 and do a human review
+# of everything labeled security-sensitive (see LAUNCH.md, produced by task T25).

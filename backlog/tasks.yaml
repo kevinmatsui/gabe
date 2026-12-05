@@ -1,0 +1,153 @@
+# Ordered backlog for Months 1–2. A task is DONE when backlog/done/<id>.md exists on main
+# (each task's PR adds its own done-file, so parallel PRs never conflict on this file).
+# The runner picks tasks whose deps are all done. Only the owner edits this file.
+
+- id: T01
+  title: Repo scaffold
+  deps: []
+  accept: >-
+    Next.js + TS + Tailwind + shadcn, Drizzle with local Postgres via docker-compose, Vitest + Playwright set up, CI workflow runs typecheck/lint/unit/e2e, .env.example, README dev instructions.
+
+- id: T02
+  title: Data model + migrations
+  deps: [T01]
+  accept: >-
+    All SPEC tables as Drizzle schema with migrations, seed script with fake data, unit tests for constraints.
+
+- id: T03
+  title: Auth
+  deps: [T02]
+  accept: >-
+    Auth.js magic link + Discord + Google, 13+ age gate at signup, roles, session helpers, protected route middleware, e2e sign-in test (magic link via test mailbox).
+
+- id: T04
+  title: App shell + design system
+  deps: [T01]
+  accept: >-
+    Layout, nav, footer with legal links, dark theme, responsive, empty states, 404/500 pages, Lighthouse a11y >= 90 on home.
+
+- id: T05
+  title: Studio onboarding
+  deps: [T03]
+  accept: >-
+    Developer creates a studio, accepts the Developer Distribution Agreement (versioned, acceptance stored), studio settings page, ownership authz tests.
+
+- id: T06
+  title: Game CRUD in developer portal
+  deps: [T05]
+  accept: >-
+    Create/edit draft game (title, slug, tagline, description markdown, tags, age rating, price), validation, authz tests.
+
+- id: T07
+  title: Media uploads
+  deps: [T06]
+  accept: >-
+    Signed direct-to-storage uploads for cover/screenshots, image validation + resizing, reorder, trailer URL (YouTube only), delete.
+
+- id: T08
+  title: Web build upload pipeline
+  deps: [T06]
+  accept: >-
+    Upload zip -> job unzips safely (path traversal + size + file count limits), detects entry html, stores to game origin bucket, ClamAV scan job, scan_status flow, build versioning, set-live action only when clean. Tests include a malicious zip fixture.
+
+- id: T09
+  title: Game player (sandboxed)
+  deps: [T08, T04]
+  accept: >-
+    /play/<slug> embeds live build from the separate game origin in a sandboxed iframe with strict CSP, fullscreen, pointer lock, loading state, e2e test that game code cannot read main-origin cookies.
+
+- id: T10
+  title: Public game page
+  deps: [T07, T04]
+  accept: >-
+    /games/<slug> with media carousel, description, tags, studio link, play/buy button by entitlement, SEO meta + OpenGraph, structured data.
+
+- id: T11
+  title: Browse + search
+  deps: [T10]
+  accept: >-
+    Home (featured, new, popular-by-plays), tag pages, search (Postgres full text), pagination, filters (free/paid, tag), e2e.
+
+- id: T12
+  title: Submission + review queue
+  deps: [T08, T10]
+  accept: >-
+    Developer submits game for review; admin queue approves/rejects with reason; email notifications; only published games are public.
+
+- id: T13
+  title: Free entitlements + library
+  deps: [T03, T09]
+  accept: >-
+    Add-to-library button for free games, /library page, play counts recorded (privacy-safe), e2e.
+
+- id: T14
+  title: M1 hardening
+  deps: [T11, T12, T13]
+  accept: >-
+    Rate limiting, security headers, error tracking hook, backups doc, load test of game page and player, full e2e happy path for a free game from upload to play.
+
+- id: T15
+  title: Payments provider interface + Stripe test mode
+  deps: [T14]
+  accept: >-
+    lib/payments interface, Stripe implementation, Checkout for paid games, verified webhooks, idempotent order + entitlement creation, refuses live keys outside production config, tests with Stripe test fixtures.
+
+- id: T16
+  title: Studio payout accounts
+  deps: [T15]
+  accept: >-
+    Stripe Connect Express onboarding (test), payout status shown in portal, games cannot go paid until studio is verified.
+
+- id: T17
+  title: Fee transparency + payout ledger
+  deps: [T16]
+  accept: >-
+    payout_ledger rows per order with gross, processing fee, tax, net; developer earnings dashboard; CSV export; monthly statement page.
+
+- id: T18
+  title: Refunds
+  deps: [T15]
+  accept: >-
+    Refund policy enforced (configurable window + playtime cap), refund flow revokes entitlement, ledger reversal, admin override, tests.
+
+- id: T19
+  title: Reviews
+  deps: [T13]
+  accept: >-
+    Owners of a game can recommend / not recommend with text, one per user, edit/delete, report button, aggregate score on game page, moderation hooks.
+
+- id: T20
+  title: Wishlists + notifications
+  deps: [T11]
+  accept: >-
+    Wishlist button, /wishlist, email when a wishlisted game launches or goes on sale (opt-in), unsubscribe links.
+
+- id: T21
+  title: Admin + moderation
+  deps: [T12, T19]
+  accept: >-
+    Admin dashboard: users, studios, games, builds, reports queue, delist game, ban user, audit_log viewer. All actions logged.
+
+- id: T22
+  title: Legal pages + DMCA
+  deps: [T04]
+  accept: >-
+    Pages render markdown from content/legal/*.md (owner supplies text; placeholders clearly marked DRAFT), DMCA notice form to reports, cookie notice.
+
+- id: T23
+  title: Seed catalog tooling
+  deps: [T12]
+  accept: >-
+    Admin "invite developer" flow with invite codes, bulk import script for owner's own games (from a folder of zipped web builds + metadata yaml).
+
+- id: T24
+  title: Developer analytics v1
+  deps: [T17, T13]
+  accept: >-
+    Per-game views, plays, conversion to library/purchase, wishlist count, daily chart.
+
+- id: T25
+  title: M2 hardening + launch checklist
+  deps: [T17, T18, T20, T21, T22, T23, T24]
+  accept: >-
+    Full e2e paid flow in test mode (upload -> publish -> buy -> play -> refund), security review checklist in docs/security.md completed, production deploy doc, LAUNCH.md listing every manual step left for the owner.
